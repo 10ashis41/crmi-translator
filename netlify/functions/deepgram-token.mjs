@@ -60,7 +60,7 @@ export default async (req) => {
       body: JSON.stringify({
         comment: "crmi-translator temp",
         scopes: ["usage:write"],
-        time_to_live_in_seconds: 10,
+        time_to_live_in_seconds: 30,
       }),
     });
   } catch (err) {
