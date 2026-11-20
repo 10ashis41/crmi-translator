@@ -1,0 +1,444 @@
+<title>Central Virginia Tub Repair — Charlottesville, VA</title>
+<style>
+  @font-face{
+    font-family:'Fraunces';
+    font-weight:700;
+    font-style:normal;
+    font-display:swap;
+    src:url('fraunces-700.woff2') format('woff2');
+  }
+  @font-face{
+    font-family:'Archivo';
+    font-weight:400;
+    font-style:normal;
+    font-display:swap;
+    src:url('archivo-400.woff2') format('woff2');
+  }
+  @font-face{
+    font-family:'Archivo';
+    font-weight:600;
+    font-style:normal;
+    font-display:swap;
+    src:url('archivo-600.woff2') format('woff2');
+  }
+
+  :root{
+    --ink:        #0E2724;
+    --ink-deep:   #081A17;
+    --porcelain:  #F6F1E6;
+    --porcelain-dim: #D9D2C2;
+    --glaze:      #6FA39A;
+    --glaze-dim:  #3E6E66;
+    --brass:      #C9924B;
+    --brass-light:#E3B978;
+    --rule: rgba(246,241,230,0.14);
+  }
+
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--ink);
+    color:var(--porcelain);
+    font-family:'Archivo',system-ui,sans-serif;
+    font-weight:400;
+    line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  img,svg{max-width:100%;display:block;}
+
+  .wrap{max-width:1120px;margin:0 auto;padding:0 28px;}
+
+  h1,h2,h3{
+    font-family:'Fraunces',Georgia,serif;
+    font-weight:700;
+    text-wrap:balance;
+    margin:0;
+  }
+  a{color:inherit;}
+
+  /* ---------- texture: a glazed, slightly rippled sheen behind the page ---------- */
+  .glaze-field{
+    position:absolute; inset:0; height:900px;
+    background:
+      radial-gradient(60% 50% at 80% 0%, rgba(111,163,154,0.35), transparent 60%),
+      radial-gradient(45% 40% at 10% 90%, rgba(201,146,75,0.14), transparent 65%),
+      linear-gradient(160deg, var(--ink) 0%, var(--ink-deep) 100%);
+    z-index:0;
+  }
+  .glaze-field::after{
+    content:"";
+    position:absolute; inset:0;
+    background-image:repeating-linear-gradient(
+      100deg,
+      rgba(246,241,230,0.035) 0px,
+      rgba(246,241,230,0.035) 1px,
+      transparent 1px,
+      transparent 68px
+    );
+    mix-blend-mode:overlay;
+  }
+
+  /* ---------- reveal-on-scroll ---------- */
+  .reveal{opacity:0; transform:translateY(22px); transition:opacity .7s ease, transform .7s ease;}
+  .reveal.in{opacity:1; transform:translateY(0);}
+  @media (prefers-reduced-motion:reduce){
+    .reveal{opacity:1; transform:none; transition:none;}
+  }
+
+  /* ---------- top bar ---------- */
+  header{position:relative; z-index:2; padding:26px 0 0;}
+  .topbar{
+    display:flex; justify-content:space-between; align-items:center;
+    font-weight:600; letter-spacing:.04em; text-transform:uppercase; font-size:.72rem;
+    color:var(--porcelain-dim);
+  }
+  .topbar .mark{display:flex; align-items:center; gap:10px; color:var(--porcelain); font-size:.78rem;}
+  .mark .dot{width:7px;height:7px;border-radius:50%;background:var(--brass);display:inline-block;}
+  .topbar .tel{color:var(--brass-light); text-decoration:none; letter-spacing:.02em;}
+
+  /* ---------- hero ---------- */
+  .hero{position:relative; z-index:1; padding:64px 0 100px;}
+  .hero .wrap{display:grid; grid-template-columns:1.05fr .95fr; gap:52px; align-items:center;}
+  @media (max-width:860px){ .hero .wrap{grid-template-columns:1fr;} }
+
+  .eyebrow-row{display:flex; align-items:center; gap:14px; margin-bottom:24px;}
+  .eyebrow{
+    font-weight:600; font-size:.78rem; letter-spacing:.14em; text-transform:uppercase; color:var(--glaze);
+  }
+  /* a small glossy "porcelain sample" — genuine rendered 3D, no library */
+  .sample{
+    width:30px; height:30px; border-radius:50%; flex:none;
+    background:
+      radial-gradient(circle at 32% 28%, rgba(255,255,255,0.95), rgba(255,255,255,0.15) 34%, transparent 46%),
+      radial-gradient(circle at 65% 75%, rgba(201,146,75,0.5), transparent 55%),
+      radial-gradient(circle at 50% 50%, #cfe3df, #7FA69C 70%, #4B766E 100%);
+    box-shadow: inset -3px -4px 6px rgba(0,0,0,.35), 0 2px 5px rgba(0,0,0,.4);
+    animation: sampleSpin 7s ease-in-out infinite;
+  }
+  @keyframes sampleSpin{
+    0%,100%{ transform:rotate(0deg) scale(1); }
+    50%{ transform:rotate(8deg) scale(1.05); }
+  }
+
+  .hero h1{
+    font-size:clamp(2.5rem, 4.6vw, 3.9rem);
+    line-height:1.05; letter-spacing:-0.01em; max-width:12ch;
+  }
+  .hero h1 em{font-style:italic; color:var(--brass-light); font-weight:700;}
+  .hero p.lede{margin:26px 0 0; max-width:38ch; font-size:1.08rem; color:var(--porcelain-dim);}
+
+  .cta-row{display:flex; align-items:center; gap:22px; margin-top:36px; flex-wrap:wrap;}
+  .btn{
+    display:inline-flex; align-items:center; gap:10px;
+    font-weight:600; font-size:1rem; letter-spacing:.01em;
+    padding:15px 26px; border-radius:3px; text-decoration:none;
+    transition:background .18s ease, transform .18s ease, box-shadow .18s ease;
+  }
+  .btn-call{background:var(--brass); color:var(--ink-deep);}
+  .btn-call:hover{background:var(--brass-light); transform:translateY(-1px);}
+  .btn svg{width:17px;height:17px;flex:none;}
+  .hours-pill{font-size:.88rem; color:var(--porcelain-dim); border-left:1px solid var(--rule); padding-left:20px;}
+  .hours-pill b{color:var(--porcelain); font-weight:600;}
+
+  /* ---------- hero photo: 3D tilt card + glossy sweep + rising bubbles ---------- */
+  .photo-stage{perspective:1400px;}
+  .photo-card{
+    position:relative; border-radius:6px; overflow:hidden;
+    box-shadow:0 30px 60px -20px rgba(0,0,0,.6), 0 2px 0 rgba(255,255,255,.04) inset;
+    transform:rotateX(4deg) rotateY(-6deg);
+    transition:transform .25s ease-out;
+    will-change:transform;
+  }
+  .photo-card img{width:100%; height:auto; display:block;}
+  .photo-card::after{
+    /* glossy sheen sweep, like light catching a refinished surface */
+    content:""; position:absolute; inset:0; pointer-events:none;
+    background:linear-gradient(115deg, transparent 30%, rgba(255,255,255,.22) 45%, transparent 58%);
+    background-size:220% 220%;
+    animation:sheenSweep 6.5s ease-in-out infinite;
+  }
+  @keyframes sheenSweep{
+    0%{background-position:120% -20%;}
+    50%{background-position:-20% 120%;}
+    100%{background-position:120% -20%;}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .photo-card{transform:none !important;}
+    .photo-card::after{animation:none;}
+  }
+
+  .bubbles{position:absolute; inset:0; overflow:hidden; pointer-events:none;}
+  .bubbles span{
+    position:absolute; bottom:-10%; border-radius:50%;
+    background:radial-gradient(circle at 35% 30%, rgba(255,255,255,.85), rgba(255,255,255,.08) 60%, transparent 70%);
+    animation:rise linear infinite;
+  }
+  @keyframes rise{
+    0%{ transform:translateY(0) translateX(0); opacity:0; }
+    10%{ opacity:.8; }
+    100%{ transform:translateY(-480px) translateX(var(--drift,10px)); opacity:0; }
+  }
+  @media (prefers-reduced-motion:reduce){ .bubbles{display:none;} }
+
+  /* ---------- services ---------- */
+  .services{position:relative; z-index:1; padding:10px 0 86px;}
+  .services h2{font-size:clamp(1.7rem, 2.6vw, 2.1rem); max-width:16ch; margin-bottom:46px;}
+  .grid3{display:grid; grid-template-columns:repeat(3,1fr); gap:28px;}
+  @media (max-width:760px){ .grid3{grid-template-columns:1fr;} }
+  .card{
+    border:1px solid var(--rule); border-radius:4px; padding:30px 26px;
+    background:rgba(246,241,230,0.028);
+    transform-style:preserve-3d; transform:perspective(800px) rotateX(0deg);
+    transition:transform .25s ease, border-color .25s ease, background .25s ease;
+  }
+  .card:hover{
+    transform:perspective(800px) rotateX(5deg) translateY(-4px);
+    border-color:var(--glaze-dim);
+    background:rgba(111,163,154,0.07);
+  }
+  .card .icon{width:40px;height:40px; color:var(--glaze); margin-bottom:20px;}
+  .card h3{font-size:1.18rem; font-weight:700; margin-bottom:10px;}
+  .card p{margin:0; color:var(--porcelain-dim); font-size:.96rem;}
+
+  /* ---------- strip: area + hours ---------- */
+  .strip{
+    position:relative; z-index:1;
+    border-top:1px solid var(--rule); border-bottom:1px solid var(--rule);
+    padding:44px 0;
+  }
+  .strip .wrap{display:flex; justify-content:space-between; gap:40px; flex-wrap:wrap;}
+  .strip-col .label{
+    font-weight:600; font-size:.72rem; letter-spacing:.12em; text-transform:uppercase; color:var(--glaze);
+    display:block; margin-bottom:10px;
+  }
+  .strip-col div{color:var(--porcelain); font-size:.98rem;}
+  .strip-col .dim{color:var(--porcelain-dim);}
+
+  /* ---------- book a visit ---------- */
+  .book{position:relative; z-index:1; padding:86px 0;}
+  .book .panel{
+    border:1px solid var(--rule); border-radius:8px;
+    padding:52px 44px; text-align:center;
+    background:radial-gradient(60% 120% at 50% 0%, rgba(111,163,154,.14), transparent 70%);
+  }
+  .book h2{font-size:clamp(1.6rem,2.8vw,2.1rem); margin-bottom:14px;}
+  .book p{color:var(--porcelain-dim); max-width:46ch; margin:0 auto 30px; font-size:1rem;}
+  .book .cta-row{justify-content:center; margin-top:0;}
+  .btn-book{background:var(--glaze); color:var(--ink-deep);}
+  .btn-book:hover{background:#86BAB1; transform:translateY(-1px);}
+  .btn-ghost{
+    background:transparent; color:var(--porcelain); border:1px solid var(--rule);
+  }
+  .btn-ghost:hover{border-color:var(--glaze); color:var(--glaze);}
+
+  /* ---------- footer ---------- */
+  footer{position:relative; z-index:1; padding:40px 0 60px;}
+  footer .wrap{
+    display:flex; justify-content:space-between; align-items:center;
+    flex-wrap:wrap; gap:10px; font-size:.84rem; color:var(--porcelain-dim);
+  }
+  .badge{display:inline-flex; align-items:center; gap:8px; border:1px solid var(--rule); border-radius:100px; padding:7px 14px;}
+  .badge .dot{width:6px;height:6px;border-radius:50%;background:var(--glaze);}
+  .credit{display:block; font-size:.72rem; color:#6E897F; margin-top:8px;}
+  .credit a{color:#8FB3AA;}
+
+  /* ---------- preview CTA chrome (not brand content — the owner's decision point) ---------- */
+  .preview-banner{
+    position:fixed; left:0; right:0; bottom:0; z-index:40;
+    background:#15110B; border-top:1px solid rgba(255,255,255,0.08);
+    color:#F3EFE6;
+  }
+  .preview-banner .wrap{
+    max-width:1120px; margin:0 auto; padding:14px 28px;
+    display:flex; align-items:center; justify-content:space-between; gap:18px; flex-wrap:wrap;
+  }
+  .preview-copy{font-size:.86rem; color:#C8C2B4;}
+  .preview-copy b{color:#fff; font-weight:600;}
+  .preview-copy .strike{text-decoration:line-through; opacity:.6; margin-right:6px;}
+  .btn-golive{
+    display:inline-flex; align-items:center; gap:8px;
+    background:var(--brass-light); color:#1A1308;
+    font-weight:600; font-size:.92rem; letter-spacing:.01em;
+    padding:11px 20px; border-radius:100px; text-decoration:none; white-space:nowrap;
+    transition:transform .15s ease, background .15s ease;
+  }
+  .btn-golive:hover{transform:translateY(-1px); background:#F0CE94;}
+  .preview-tag{
+    font-size:.68rem; letter-spacing:.1em; text-transform:uppercase;
+    color:#8A8370; border:1px solid #3A3426; border-radius:3px; padding:3px 7px; margin-right:10px;
+  }
+
+  main{padding-bottom:70px;}
+</style>
+
+<div class="glaze-field"></div>
+
+<header>
+  <div class="wrap topbar">
+    <span class="mark"><span class="dot"></span>Central Virginia Tub Repair</span>
+    <a class="tel" href="tel:+14349774694">(434) 977-4694</a>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="wrap">
+      <div class="reveal in">
+        <div class="eyebrow-row">
+          <span class="sample" aria-hidden="true"></span>
+          <span class="eyebrow">Charlottesville &amp; Central Virginia</span>
+        </div>
+        <h1>Refinished <em>today.</em><br>Replaced never.</h1>
+        <p class="lede">Bathtub refinishing, shower restoration, and tile &amp; grout repair — most jobs finished in a single visit, no demolition.</p>
+        <div class="cta-row">
+          <a class="btn btn-call" href="tel:+14349774694">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.81.3 1.6.54 2.37a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.71-1.11a2 2 0 0 1 2.11-.45c.77.24 1.56.42 2.37.54A2 2 0 0 1 22 16.92z"/></svg>
+            Call (434) 977-4694
+          </a>
+          <span class="hours-pill"><b>Open now</b> · Mon–Fri 7:30am–5:00pm</span>
+        </div>
+      </div>
+
+      <div class="photo-stage reveal in">
+        <div class="photo-card" id="tiltCard">
+          <img src="hero-tub.jpg" alt="Glossy white clawfoot bathtub refinished against black and white checkerboard tile" width="1700" height="1592">
+          <div class="bubbles" id="bubbles"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="services">
+    <div class="wrap">
+      <h2 class="reveal">What we fix</h2>
+      <div class="grid3">
+        <div class="card reveal">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 12h16v3a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4v-3z"/><path d="M4 12V8a2 2 0 0 1 2-2h1"/><path d="M9 6V4"/><circle cx="18" cy="8" r="1.2" fill="currentColor" stroke="none"/></svg>
+          <h3>Bathtub Refinishing</h3>
+          <p>Resurface a chipped, worn, or outdated tub in place — same footprint, same plumbing, new finish.</p>
+        </div>
+        <div class="card reveal">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 8h16"/><path d="M6 8v9a3 3 0 0 0 3 3h6a3 3 0 0 0 3-3V8"/><path d="M9 4c0 1.5 1.5 2 1.5 3.5"/><path d="M14 4c0 1.5 1.5 2 1.5 3.5"/></svg>
+          <h3>Shower Restoration</h3>
+          <p>Bring a dull, stained, or cracked shower surround back to a glass-smooth finish.</p>
+        </div>
+        <div class="card reveal">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/><rect x="13" y="13" width="8" height="8" rx="1"/></svg>
+          <h3>Tile &amp; Grout Repair</h3>
+          <p>Fix cracked tile and failing grout lines without retiling the whole wall.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="strip reveal">
+    <div class="wrap">
+      <div class="strip-col">
+        <span class="label">Service area</span>
+        <div>Charlottesville &amp; Central Virginia</div>
+        <div class="dim">3882 Blenheim Rd, Charlottesville, VA 22902</div>
+      </div>
+      <div class="strip-col">
+        <span class="label">Hours</span>
+        <div>Monday – Friday</div>
+        <div class="dim">7:30am – 5:00pm</div>
+      </div>
+      <div class="strip-col">
+        <span class="label">Reach us</span>
+        <div><a href="tel:+14349774694">(434) 977-4694</a></div>
+        <div class="dim">cvtr01@gmail.com</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="book">
+    <div class="wrap">
+      <div class="panel reveal">
+        <h2>Book your free estimate</h2>
+        <p>Text us your name and the room you want refinished — we'll text back a time that works, usually the same day.</p>
+        <div class="cta-row">
+          <a class="btn btn-book" href="sms:+14349774694?body=Hi%2C%20I%27d%20like%20to%20book%20a%20free%20estimate%20for%20tub%2Fshower%20refinishing.%20My%20name%20is%20">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            Text to Book
+          </a>
+          <a class="btn btn-ghost" href="tel:+14349774694">Or call (434) 977-4694</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div>
+      <span class="badge"><span class="dot"></span>A Neighborhood Favorite — Nextdoor</span>
+      <span class="credit">Photo: Gürkan Sengün / <a href="https://commons.wikimedia.org/wiki/File:Bathroom_with_bathtube.jpg">Wikimedia Commons</a>, CC BY-SA 3.0</span>
+    </div>
+    <span>&copy; Central Virginia Tub Repair</span>
+  </div>
+</footer>
+
+<div class="preview-banner">
+  <div class="wrap">
+    <div class="preview-copy">
+      <span class="preview-tag">Preview</span>
+      <b>This is your site.</b> <span class="strike">$497 setup</span> waived — $49/mo, cancel anytime.
+    </div>
+    <a class="btn-golive" href="https://buy.stripe.com/9B628tb2gbmG1HSaNQ57W0a?client_reference_id=central-virginia-tub-repair">
+      Yes, I want to go live →
+    </a>
+  </div>
+</div>
+
+<script>
+(function(){
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // scroll reveal
+  if('IntersectionObserver' in window && !reduced){
+    var els = document.querySelectorAll('.reveal:not(.in)');
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); }
+      });
+    }, {threshold:.15});
+    els.forEach(function(el){ io.observe(el); });
+  } else {
+    document.querySelectorAll('.reveal').forEach(function(el){ el.classList.add('in'); });
+  }
+
+  // 3D tilt on the hero photo, following the pointer
+  var card = document.getElementById('tiltCard');
+  if(card && !reduced && window.matchMedia('(hover: hover)').matches){
+    var stage = card.parentElement;
+    stage.addEventListener('mousemove', function(e){
+      var r = stage.getBoundingClientRect();
+      var px = (e.clientX - r.left) / r.width - 0.5;
+      var py = (e.clientY - r.top) / r.height - 0.5;
+      card.style.transform = 'rotateX(' + (4 - py*10) + 'deg) rotateY(' + (-6 + px*14) + 'deg)';
+    });
+    stage.addEventListener('mouseleave', function(){
+      card.style.transform = 'rotateX(4deg) rotateY(-6deg)';
+    });
+  }
+
+  // rising bubbles
+  if(!reduced){
+    var field = document.getElementById('bubbles');
+    if(field){
+      for(var i=0;i<10;i++){
+        var b = document.createElement('span');
+        var size = 4 + Math.random()*10;
+        b.style.width = size+'px';
+        b.style.height = size+'px';
+        b.style.left = (Math.random()*100)+'%';
+        b.style.setProperty('--drift', (Math.random()*40-20)+'px');
+        b.style.animationDuration = (5 + Math.random()*5)+'s';
+        b.style.animationDelay = (Math.random()*6)+'s';
+        field.appendChild(b);
+      }
+    }
+  }
+})();
+</script>
