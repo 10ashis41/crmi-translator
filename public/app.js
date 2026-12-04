@@ -323,6 +323,10 @@ async function reconnectLoop() {
     showError("");
   } catch (e) {
     reconnectAttempts++;
+    if (reconnectAttempts >= 5 && window.SttFallback) {
+      try { await startBackupStt(); showReconnecting(false); return; }
+      catch (e2) { console.error("[stt] backup failed too:", e2.message); }
+    }
     const delay = Math.min(5000, 250 * reconnectAttempts);   // first retry near-immediate, then back off
     showReconnecting(true, `retry ${reconnectAttempts}`);
     setTimeout(() => { running ? reconnectLoop() : (reconnecting = false); }, delay);
@@ -354,7 +358,8 @@ async function openDeepgramSocket() {
   }
   const tokenData = await tokenResp.json();
   const key = tokenData.key;
-  if (!key) throw new Error("No key in token response: " + JSON.stringify(tokenData).slice(0, 200));
+  const jwt = tokenData.jwt;
+  if (!key && !jwt) throw new Error("No key in token response: " + JSON.stringify(tokenData).slice(0, 200));
 
   // 2) Open WebSocket to Deepgram Nova-3 (native streaming model).
   //    model=nova-3           — end-to-end streaming model; far better real-time
@@ -407,7 +412,7 @@ async function openDeepgramSocket() {
 
   dgSocket = new WebSocket(
     `wss://api.deepgram.com/v1/listen?${params}`,
-    ["token", key],
+    jwt ? ["bearer", jwt] : ["token", key],
   );
 
   return new Promise((resolve, reject) => {
@@ -656,12 +661,57 @@ async function start() {
     // has started.  The session is now live; onDeepgramMessage() handles all
     // subsequent events for the lifetime of the session.
   } catch (e) {
-    showError("Could not start transcription: " + e.message);
-    stop();
+    // Deepgram could not connect: switch to the backup engine instead of stopping.
+    console.warn("[stt] Deepgram failed, starting backup:", e.message);
+    try { await startBackupStt(); }
+    catch (e2) {
+      showError("Could not start transcription: " + e.message + " | backup also failed: " + e2.message);
+      stop();
+    }
   }
 }
 
+// ---------- Backup speech-to-text (OpenAI Realtime, see stt-fallback.js) ----------
+// Used when Deepgram cannot connect at Start, or keeps failing to reconnect
+// mid-service. Finished sentences go into the same pipeline as Deepgram's.
+function setBackupNotice(on) {
+  let n = document.getElementById("backupNotice");
+  if (!n && on) {
+    n = document.createElement("div");
+    n.id = "backupNotice";
+    n.style.cssText = "margin:6px 0;padding:6px 10px;border-radius:8px;background:#7c4a03;color:#fff;font-weight:600;font-size:13px";
+    n.textContent = "Running on BACKUP transcription (Deepgram unavailable). Captions continue; press Stop then Start later to retry Deepgram.";
+    errorBox.parentNode.insertBefore(n, errorBox);
+  }
+  if (n) n.style.display = on ? "block" : "none";
+}
+
+async function startBackupStt() {
+  if (!window.SttFallback) throw new Error("backup module not loaded");
+  if (dgSocket) {
+    try { dgSocket.onopen = dgSocket.onmessage = dgSocket.onerror = dgSocket.onclose = null; } catch (e) {}
+    try { dgSocket.close(1000, "backup"); } catch (e) {}
+    dgSocket = null;
+  }
+  clearInterval(keepAliveTimer); clearInterval(dgWatchdogTimer); clearTimeout(refreshTimer);
+  if (mediaRecorder && mediaRecorder.state !== "inactive") { try { mediaRecorder.stop(); } catch (e) {} }
+  mediaRecorder = null;
+  audioBuffer = [];
+  reconnecting = false;
+  await window.SttFallback.start({
+    stream,
+    language: inputLang,
+    onFinal: (text) => { if (running && !muted) flushPartial(text, 1); },
+    onStatus: (st) => { if (running && (st === "failed" || st === "disconnected")) showError("Backup transcription " + st); },
+  });
+  setDot(dotMic, muted ? "busy" : "on");
+  showError("");
+  setBackupNotice(true);
+}
+
 function stop() {
+  try { window.SttFallback && window.SttFallback.stop(); } catch (e) {}
+  try { setBackupNotice(false); } catch (e) {}
   running          = false;
   intentionalClose = true;    // suppress auto-reconnect for this deliberate close
   reconnecting     = false;

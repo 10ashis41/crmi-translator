@@ -53,7 +53,7 @@ const json = (body, status = 200) =>
     headers: { "content-type": "application/json" },
   });
 
-export default async (req) => {
+async function geminiHandler(req) {
   if (req.method !== "POST") return json({ error: "Use POST" }, 405);
 
   const apiKey = process.env.GEMINI_API_KEY || process.env.GOOGLE_TRANSLATE_API_KEY;
@@ -158,4 +158,39 @@ export default async (req) => {
     : "";
 
   return json({ text: translated.trim(), source, target });
+}
+
+
+// Last-resort fallback (2026-12-04): if Gemini fails (any error), translate with the
+// Google Cloud Translation API so captions keep flowing. Plainer wording and no
+// context, but better than a gap. Response shape matches the normal one.
+export default async (req) => {
+  const copy = req.clone();
+  let res;
+  try { res = await geminiHandler(req); } catch (e) { res = null; console.error("translate handler threw:", e); }
+  if (res && (res.ok || res.status === 405)) return res;   // fall back on any Gemini error (it passes through 4xx/5xx)
+  const gkey = process.env.GOOGLE_TRANSLATE_API_KEY;
+  if (!gkey) return res || new Response(JSON.stringify({ error: "translation failed" }), { status: 502, headers: { "content-type": "application/json" } });
+  let payload = {};
+  try { payload = await copy.json(); } catch { return res; }
+  if (!(payload.text || "").toString().trim()) return res;
+  const text = (payload.text || "").toString().trim();
+  const target = (payload.target || "en").toString().toLowerCase().startsWith("ru") ? "ru" : (payload.target || "en").toString().toLowerCase().slice(0, 2);
+  const source = (payload.source || "").toString().toLowerCase().slice(0, 2);
+  try {
+    const params = new URLSearchParams({ q: text, target, format: "text" });
+    if (source) params.set("source", source);
+    const r = await fetch(`https://translation.googleapis.com/language/translate/v2?key=${encodeURIComponent(gkey)}`, {
+      method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" }, body: params,
+    });
+    const d = await r.json();
+    const out = d?.data?.translations?.[0]?.translatedText;
+    if (!r.ok || !out) throw new Error(JSON.stringify(d).slice(0, 200));
+    console.error("translate: Gemini failed, served Google Translate fallback");
+    return new Response(JSON.stringify({ text: out, source: source || "auto", target, fallback: "google-translate" }),
+      { status: 200, headers: { "content-type": "application/json", "cache-control": "no-store" } });
+  } catch (e) {
+    console.error("Google Translate fallback failed:", e.message);
+    return res || new Response(JSON.stringify({ error: "translation failed" }), { status: 502, headers: { "content-type": "application/json" } });
+  }
 };

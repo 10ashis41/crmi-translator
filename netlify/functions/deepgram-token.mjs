@@ -21,7 +21,24 @@ const json = (body, status = 200) =>
     headers: { "content-type": "application/json", "cache-control": "no-store" },
   });
 
+// Preferred path (2026-12-04): a short-lived JWT from this site's own key via
+// Deepgram's /v1/auth/grant. JWTs kept working through the Deepgram incident
+// that rejected newly created keys. Falls through to the older paths if it fails.
+async function grantOwnJwt() {
+  const k = (process.env.DEEPGRAM_API_KEY || "").trim();
+  if (!k) return null;
+  const r = await fetch("https://api.deepgram.com/v1/auth/grant", {
+    method: "POST",
+    headers: { Authorization: `Token ${k}`, "content-type": "application/json" },
+    body: JSON.stringify({ ttl_seconds: 60 }),
+  });
+  if (!r.ok) return null;
+  const d = await r.json().catch(() => ({}));
+  return d.access_token ? json({ jwt: d.access_token, via: "own-jwt" }) : null;
+}
+
 export default async (req) => {
+  try { const j = await grantOwnJwt(); if (j) return j; } catch { /* fall through */ }
   if (req.method !== "POST" && req.method !== "GET") return json({ error: "Use POST" }, 405);
 
   const apiKey = process.env.DEEPGRAM_API_KEY;
