@@ -707,11 +707,42 @@ async function startBackupStt() {
   setDot(dotMic, muted ? "busy" : "on");
   showError("");
   setBackupNotice(true);
+  // While on backup, check every 5 minutes whether Deepgram works again.
+  clearInterval(backupProbeTimer);
+  backupProbeTimer = setInterval(probeDeepgram, window.__backupProbeMs || 5 * 60 * 1000);
+}
+
+// Every 5 minutes on backup: try to open a Deepgram connection. If it opens,
+// switch back to Deepgram and stop the backup. If not, stay on backup quietly.
+let backupProbeTimer = null;
+async function probeDeepgram() {
+  if (!running || !window.SttFallback || !window.SttFallback.isActive()) {
+    clearInterval(backupProbeTimer); backupProbeTimer = null; return;
+  }
+  reconnecting = true;   // stops a failed probe from triggering the reconnect loop
+  try {
+    await openDeepgramSocket();   // on success this also restarts the Deepgram recorder
+    window.SttFallback.stop();
+    clearInterval(backupProbeTimer); backupProbeTimer = null;
+    setBackupNotice(false);
+    showError("");
+    console.info("[stt] Deepgram is back; switched off the backup");
+  } catch (e) {
+    if (dgSocket) {
+      try { dgSocket.onopen = dgSocket.onmessage = dgSocket.onerror = dgSocket.onclose = null; } catch (_) {}
+      try { dgSocket.close(); } catch (_) {}
+      dgSocket = null;
+    }
+    console.info("[stt] Deepgram still unavailable, staying on backup:", e.message);
+  } finally {
+    reconnecting = false;
+  }
 }
 
 function stop() {
   try { window.SttFallback && window.SttFallback.stop(); } catch (e) {}
   try { setBackupNotice(false); } catch (e) {}
+  clearInterval(backupProbeTimer); backupProbeTimer = null;
   running          = false;
   intentionalClose = true;    // suppress auto-reconnect for this deliberate close
   reconnecting     = false;
